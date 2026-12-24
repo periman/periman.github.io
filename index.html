@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Periman Apps is an independent app developer currently focused on game apps, starting with DiceBuddy — a shake-to-roll dice app for board games, RPGs and everyday decisions." />
+<link rel="icon" href="data:," />
+<title>Periman Apps — DiceBuddy and game apps for Android</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6fb; --surface:#ffffff; --surface-2:#eef1f8;
+    --ink:#141a2e; --ink-2:#4a5470; --line:#dbe1ee;
+    --brand:#5b3df0; --brand-ink:#ffffff;
+    --coral:#ff5c47; --teal:#0aa79a; --amber:#f5a623; --pink:#e94f9a;
+    --hero-bg:#fff4e8; --hero-ink:#2a1c12; --hero-ink-2:#6b4a33; --hero-line:#f0d9c2;
+    --shadow:0 18px 44px rgba(20,26,46,.14);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1120; --surface:#161c31; --surface-2:#1c2440;
+      --ink:#eef1fb; --ink-2:#a9b3cf; --line:#2a3352;
+      --brand:#8b74ff; --shadow:0 18px 44px rgba(0,0,0,.45);
+      --hero-bg:#fff4e8; --hero-ink:#2a1c12; --hero-ink-2:#6b4a33; --hero-line:#f0d9c2;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:17px; line-height:1.6;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+  p{margin:0}
+  a{color:var(--brand)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  button,[role="button"],summary{min-height:40px}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+
+  /* ---------- Nav ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{display:flex;align-items:center;gap:14px;padding:10px 20px;max-width:1120px;margin:0 auto}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.15rem;padding:6px 2px}
+  .logo-die{width:34px;height:34px;border-radius:9px;background:var(--brand);display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;padding:7px;gap:2px;flex:none;transform:rotate(-6deg)}
+  .logo-die i{border-radius:50%;background:transparent}
+  .logo-die i.on{background:#fff}
+  nav.links{margin-left:auto;display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  nav.links a{color:var(--ink-2);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 12px;border-radius:10px}
+  nav.links a:hover{color:var(--ink);background:var(--surface-2)}
+  nav.links a.cta{background:var(--brand);color:var(--brand-ink)}
+  nav.links a.cta:hover{background:var(--brand);color:var(--brand-ink);filter:brightness(1.08)}
+  @media (max-width:680px){
+    nav.links a.hide-s{display:none}
+    .nav-in{gap:8px;padding:8px 14px}
+    .logo{font-size:1rem;gap:8px}
+    .logo-die{width:30px;height:30px}
+    nav.links{flex-wrap:nowrap;gap:2px}
+    nav.links a{padding:9px 10px;font-size:.92rem;white-space:nowrap}
+  }
+  @media (max-width:400px){ nav.links a[href="#privacy"]{display:none} }
+
+  /* ---------- Hero ---------- */
+  .hero{background:var(--hero-bg);color:var(--hero-ink);overflow:hidden;position:relative}
+  .hero::before{content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(560px 320px at 88% -10%, rgba(255,140,60,.24), transparent 65%),
+      radial-gradient(460px 300px at -8% 110%, rgba(245,166,35,.20), transparent 65%);
+    pointer-events:none}
+  .hero-in{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;padding:64px 20px 72px;max-width:1120px;margin:0 auto}
+  @media (max-width:860px){ .hero-in{grid-template-columns:1fr;padding:44px 20px 52px;gap:34px} }
+  .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--hero-line);background:rgba(255,255,255,.55);color:var(--hero-ink-2);border-radius:999px;padding:6px 14px;font-size:.88rem;font-weight:600}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+  .hero h1{font-size:clamp(2.5rem,6vw,4rem);font-weight:800;margin:20px 0 16px}
+  .hero h1 .hl{color:#d95d0f}
+  .hero .lede{color:var(--hero-ink-2);font-size:1.13rem;max-width:34rem}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;gap:9px;border-radius:14px;padding:13px 22px;font-weight:700;font-size:1rem;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit}
+  .btn-primary{background:var(--coral);color:#fff}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-ghost{background:transparent;color:var(--hero-ink);border-color:var(--hero-line)}
+  .btn-ghost:hover{background:rgba(255,255,255,.65)}
+  .hero-points{display:flex;gap:8px 22px;flex-wrap:wrap;margin-top:30px;color:var(--hero-ink-2);font-size:.95rem;font-weight:600}
+  .hero-points span::before{content:"✓ ";color:#078578;font-weight:800}
+
+  /* Dice stage */
+  .stage{background:rgba(255,255,255,.55);border:1px solid var(--hero-line);border-radius:26px;padding:26px;text-align:center;box-shadow:0 18px 44px rgba(180,100,40,.14)}
+  .stage-label{color:var(--hero-ink-2);font-size:.9rem;font-weight:600;margin-bottom:18px}
+  .die-scene{height:190px;display:grid;place-items:center;perspective:700px}
+  .big-die{
+    width:150px;height:150px;border-radius:30px;position:relative;
+    background:linear-gradient(145deg,#ffffff,#ffe9d6);
+    border:1px solid #f3ddc8;
+    box-shadow:0 26px 44px rgba(180,100,40,.28), inset 0 -8px 0 rgba(180,100,40,.14);
+    display:grid;place-items:center;color:#141a2e;
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:4.2rem;
+    transition:transform .18s ease;
+  }
+  .big-die.pips{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:26px;gap:4px}
+  .big-die.pips i{border-radius:50%;background:transparent;width:24px;height:24px;place-self:center}
+  .big-die.pips i.on{background:#141a2e}
+  .big-die.pips i.on.red{background:var(--coral)}
+  .big-die.rolling{animation:tumble .62s cubic-bezier(.2,.7,.3,1)}
+  @keyframes tumble{
+    0%{transform:rotate(0) translateY(0) scale(1)}
+    30%{transform:rotate(-16deg) translateY(-26px) scale(1.05)}
+    55%{transform:rotate(13deg) translateY(6px) scale(.98)}
+    78%{transform:rotate(-5deg) translateY(-8px)}
+    100%{transform:rotate(0) translateY(0) scale(1)}
+  }
+  @media (prefers-reduced-motion: reduce){ .big-die.rolling{animation:none} }
+  .die-types{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0 16px}
+  .die-types button{
+    border:1px solid var(--hero-line);background:rgba(255,255,255,.5);color:var(--hero-ink-2);
+    border-radius:999px;padding:8px 16px;font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit;min-width:52px;
+  }
+  .die-types button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#241a02}
+  .roll-btn{width:100%;justify-content:center;font-size:1.08rem}
+  .stage-result{margin-top:16px;color:var(--hero-ink-2);font-size:.95rem;min-height:1.6em}
+  .stage-result strong{color:var(--hero-ink)}
+  .history{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px;min-height:30px}
+  .history span{background:rgba(255,255,255,.65);border:1px solid var(--hero-line);color:var(--hero-ink);border-radius:8px;padding:2px 10px;font-weight:700;font-size:.9rem}
+
+  /* ---------- Sections ---------- */
+  section{padding:72px 0}
+  @media (max-width:680px){ section{padding:52px 0} }
+  .sec-head{max-width:42rem;margin-bottom:38px}
+  .sec-head h2{font-size:clamp(1.9rem,4vw,2.6rem);font-weight:800;margin-bottom:12px}
+  .sec-head p{color:var(--ink-2);font-size:1.06rem}
+
+  /* Featured app */
+  .app-card{background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-columns:340px 1fr}
+  @media (max-width:820px){ .app-card{grid-template-columns:1fr} }
+  .phone-side{background:linear-gradient(160deg,var(--brand),#3a24b8 60%,#241473);display:grid;place-items:center;padding:40px 24px}
+  .phone{width:210px;background:#10162b;border-radius:34px;padding:12px;box-shadow:0 30px 50px rgba(0,0,0,.4);transform:rotate(-3deg)}
+  .phone-screen{background:linear-gradient(180deg,#1b2342,#121830);border-radius:24px;padding:18px 14px 16px;color:#eef1fb;text-align:center}
+  .phone-screen .app-name{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.05rem}
+  .phone-screen .app-sub{color:#9aa6c9;font-size:.78rem;margin-bottom:14px}
+  .tray{display:flex;gap:10px;justify-content:center;margin:8px 0 14px}
+  .mini-die{width:52px;height:52px;border-radius:13px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;gap:2px;box-shadow:0 8px 16px rgba(0,0,0,.35)}
+  .mini-die i{border-radius:50%;background:transparent;width:8px;height:8px;place-self:center}
+  .mini-die i.on{background:#141a2e}
+  .mini-die.white{background:linear-gradient(145deg,#fff,#dfe5f5)}
+  .mini-die.coral{background:linear-gradient(145deg,#ff7a66,#f0442c)} .mini-die.coral i.on{background:#fff}
+  .mini-die.teal{background:linear-gradient(145deg,#17c3b2,#078578)} .mini-die.teal i.on{background:#fff}
+  .phone-total{font-size:.85rem;color:#9aa6c9}
+  .phone-total strong{color:#fff;font-size:1.3rem;font-family:"Bricolage Grotesque",sans-serif}
+  .phone-roll{margin-top:12px;background:var(--coral);color:#fff;border-radius:12px;padding:10px;font-weight:700;font-size:.92rem}
+  .app-body{padding:40px}
+  @media (max-width:680px){ .app-body{padding:28px 22px} }
+  .status{display:inline-block;background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal);font-weight:700;font-size:.85rem;border-radius:999px;padding:4px 12px;margin-bottom:14px}
+  @media (prefers-color-scheme: dark){ .status{color:#2fd6c4} }
+  .app-body h3{font-size:2rem;font-weight:800;margin-bottom:10px}
+  .app-body>p{color:var(--ink-2);max-width:36rem}
+  .features{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}
+  @media (max-width:560px){ .features{grid-template-columns:1fr} }
+  .features li{padding-left:30px;position:relative;color:var(--ink-2);font-size:.99rem}
+  .features li strong{color:var(--ink);display:block;font-size:1.02rem}
+  .features li::before{content:"";position:absolute;left:2px;top:7px;width:13px;height:13px;border-radius:4px;background:var(--amber);transform:rotate(12deg)}
+  .features li:nth-child(2)::before{background:var(--coral)}
+  .features li:nth-child(3)::before{background:var(--teal)}
+  .features li:nth-child(4)::before{background:var(--pink)}
+  .features li:nth-child(5)::before{background:var(--brand)}
+  .features li:nth-child(6)::before{background:var(--amber)}
+
+  /* Use cases */
+  .uses{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:820px){ .uses{grid-template-columns:1fr} }
+  .use{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+  .use .num{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:2rem;line-height:1}
+  .use:nth-child(1) .num{color:var(--coral)} .use:nth-child(2) .num{color:var(--teal)} .use:nth-child(3) .num{color:var(--brand)}
+  .use h3{font-size:1.25rem;margin:14px 0 8px}
+  .use p{color:var(--ink-2);font-size:.99rem}
+
+  /* Principles + identity */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  @media (max-width:820px){ .split{grid-template-columns:1fr} }
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px}
+  @media (max-width:680px){ .panel{padding:24px 20px} }
+  .panel h3{font-size:1.4rem;margin-bottom:16px}
+  .principles{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+  .principles li{color:var(--ink-2)}
+  .principles strong{color:var(--ink)}
+  .id-table{width:100%;border-collapse:collapse;font-size:.99rem}
+  .id-table th,.id-table td{text-align:left;padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .id-table tr:last-child th,.id-table tr:last-child td{border-bottom:0}
+  .id-table th{color:var(--ink-2);font-weight:600;width:42%;padding-right:14px}
+  .id-table td{font-weight:600;word-break:break-word}
+  .id-table code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--surface-2);padding:2px 7px;border-radius:6px}
+
+  /* Legal / FAQ */
+  .legal{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  @media (max-width:820px){ .legal{grid-template-columns:1fr} }
+  .legal .panel p,.legal .panel li{color:var(--ink-2);font-size:.99rem}
+  .legal .panel p+p{margin-top:12px}
+  .legal .panel ul{margin:12px 0 0;padding-left:20px;display:grid;gap:8px}
+  .updated{font-size:.88rem;margin-top:16px}
+  details.faq{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 22px;margin-bottom:12px}
+  details.faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary::after{content:"+";font-size:1.4rem;color:var(--brand);font-weight:800;flex:none}
+  details.faq[open] summary::after{content:"–"}
+  details.faq p{color:var(--ink-2);padding:0 0 18px}
+
+  footer{border-top:1px solid var(--line);padding:36px 0 44px;color:var(--ink-2);font-size:.95rem}
+  .foot-in{display:flex;gap:16px 32px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .foot-links{display:flex;gap:6px;flex-wrap:wrap}
+  .foot-links a{color:var(--ink-2);text-decoration:none;font-weight:600;padding:8px 10px;border-radius:8px}
+  .foot-links a:hover{color:var(--ink);background:var(--surface-2)}
+
+  /* ---------- Warm dark: a whisper of orange over the dark base ----------
+     The dark theme stays; orange is only a faint warmth in the background,
+     rising to a gentle heat exactly where eyes and fingers land first:
+     logo + nav CTA, hero headline and buttons, the playable die,
+     the featured app, and every other tappable control. */
+  :root{
+    --bg:#12100e; --surface:#1b1713; --surface-2:#251e17;
+    --ink:#f6f0e8; --ink-2:#bcae9f; --line:#372b20;
+    --brand:#ff8a3d; --brand-ink:#ffffff;
+    --hero-bg:#14110d; --hero-ink:#f8f2ea; --hero-ink-2:#c4b4a2; --hero-line:#3d2f21;
+    --shadow:0 18px 44px rgba(0,0,0,.5);
+    --heat:linear-gradient(135deg,#ff8a2a,#f04e23);
+  }
+  body{
+    background:
+      radial-gradient(900px 480px at 12% -6%, rgba(255,122,26,.07), transparent 62%),
+      radial-gradient(760px 440px at 92% 4%, rgba(255,92,71,.05), transparent 62%),
+      radial-gradient(1100px 620px at 50% 118%, rgba(245,166,35,.04), transparent 65%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  a{color:#ffa25e}
+
+  /* Hot zone 1: sticky nav — logo and the one CTA carry the heat */
+  header.nav{background:color-mix(in srgb,var(--bg) 86%,transparent);border-bottom-color:var(--line)}
+  .logo-die{background:var(--heat);box-shadow:0 6px 18px rgba(240,78,35,.35)}
+  nav.links a:hover{background:rgba(255,138,42,.12);color:var(--ink)}
+  nav.links a.cta{background:var(--heat);box-shadow:0 6px 18px rgba(240,78,35,.32)}
+  nav.links a.cta:hover{background:var(--heat);filter:brightness(1.08)}
+
+  /* Hot zone 2: hero — warmth pools behind the headline/CTAs (left, where
+     reading starts) and behind the playable die (right, where fingers go) */
+  .hero{background:var(--hero-bg)}
+  .hero::before{background:
+    radial-gradient(620px 380px at 16% 30%, rgba(255,122,26,.13), transparent 64%),
+    radial-gradient(560px 420px at 84% 42%, rgba(255,92,71,.12), transparent 64%),
+    radial-gradient(420px 260px at 50% 115%, rgba(245,166,35,.06), transparent 65%)}
+  .badge{background:rgba(255,138,42,.08);border-color:var(--hero-line);color:var(--hero-ink-2)}
+  .hero h1 .hl{background:linear-gradient(92deg,#ffb35c,#ff7a2a 55%,#ff5c47);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .btn-primary{background:var(--heat);box-shadow:0 12px 28px rgba(240,78,35,.34)}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-ghost{color:var(--hero-ink);border-color:var(--hero-line);background:rgba(255,255,255,.03)}
+  .btn-ghost:hover{background:rgba(255,138,42,.12)}
+  .hero-points span::before{color:#ff9a4d}
+
+  /* The die stage: the most tappable thing on the page gets the warmest halo,
+     and the die itself stays bright so it reads as the focal point */
+  .stage{background:rgba(255,244,232,.045);border-color:rgba(255,150,70,.28);
+    box-shadow:0 24px 54px rgba(0,0,0,.45),0 0 64px rgba(255,110,30,.13)}
+  .big-die{box-shadow:0 26px 44px rgba(0,0,0,.5),0 0 44px rgba(255,130,40,.22),
+    inset 0 -8px 0 rgba(180,100,40,.16)}
+  .die-types button{background:rgba(255,255,255,.04);border-color:var(--hero-line);color:var(--hero-ink-2)}
+  .die-types button:hover{border-color:rgba(255,150,70,.55);color:var(--hero-ink)}
+  .die-types button[aria-pressed="true"]{background:var(--heat);border-color:transparent;color:#fff;
+    box-shadow:0 6px 16px rgba(240,78,35,.35)}
+  .history span{background:rgba(255,138,42,.1);border-color:var(--hero-line)}
+
+  /* Section heads: a short warm tick at the left edge anchors the F-pattern scan */
+  .sec-head h2{position:relative;padding-left:18px}
+  .sec-head h2::before{content:"";position:absolute;left:0;top:.14em;bottom:.14em;width:5px;
+    border-radius:3px;background:var(--heat)}
+  .sec-head p{padding-left:18px}
+
+  /* Hot zone 3: the featured app — warm wash behind the phone, heated status pill */
+  .app-card{border-color:rgba(255,150,70,.22)}
+  .phone-side{background:
+    radial-gradient(420px 320px at 50% 38%, rgba(255,122,26,.28), transparent 66%),
+    linear-gradient(160deg,#4a2a63,#2c1a4d 58%,#1d1236)}
+  .phone-roll{background:var(--heat)}
+  .status{background:rgba(255,138,42,.14);color:#ffb35c}
+  .features li:nth-child(5)::before{background:var(--brand)}
+
+  /* Remaining tappables and wayfinding get a light warm touch on approach */
+  .use:nth-child(3) .num{color:#ff9a4d}
+  .use,.panel,details.faq{transition:border-color .18s ease}
+  .use:hover,.panel:hover,details.faq:hover{border-color:rgba(255,150,70,.4)}
+  details.faq summary::after{color:#ff9a4d}
+  details.faq summary:hover{color:#ffb35c}
+  .foot-links a:hover{background:rgba(255,138,42,.12)}
+  ::selection{background:rgba(255,122,26,.4)}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top" aria-label="Periman Apps — home">
+      <span class="logo-die" aria-hidden="true"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i></span>
+      Periman&nbsp;Apps
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="#apps" class="hide-s">Apps</a>
+      <a href="#about" class="hide-s">About</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#support">Support</a>
+      <a href="#dice" class="cta">Roll a die</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-in">
+      <div>
+        <span class="badge"><span class="dot"></span> Independent developer · Google Play</span>
+        <h1>Small apps.<br><span class="hl">Big play.</span></h1>
+        <p class="lede">Periman Apps makes friendly, intuitive apps — currently game apps, starting with <strong>DiceBuddy</strong>, a shake-to-roll dice companion for board games, role-playing games and everyday decisions.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#apps">Meet DiceBuddy</a>
+          <a class="btn btn-ghost" href="#about">About the developer</a>
+        </div>
+        <div class="hero-points">
+          <span>No ads</span><span>Free core</span><span>One-time unlock</span><span>Made for any Android phone</span>
+        </div>
+      </div>
+
+      <div class="stage" id="dice">
+        <p class="stage-label">Try it — this is the idea behind DiceBuddy</p>
+        <div class="die-scene">
+          <div class="big-die pips" id="bigDie" role="img" aria-label="Die showing 5"></div>
+        </div>
+        <div class="die-types" role="group" aria-label="Choose die type">
+          <button type="button" data-sides="4" aria-pressed="false">d4</button>
+          <button type="button" data-sides="6" aria-pressed="true">d6</button>
+          <button type="button" data-sides="8" aria-pressed="false">d8</button>
+          <button type="button" data-sides="10" aria-pressed="false">d10</button>
+          <button type="button" data-sides="12" aria-pressed="false">d12</button>
+          <button type="button" data-sides="20" aria-pressed="false">d20</button>
+        </div>
+        <button class="btn btn-primary roll-btn" id="rollBtn" type="button">Roll the die</button>
+        <p class="stage-result" id="result" aria-live="polite">Pick a die, tap Roll. That&rsquo;s the whole learning curve.</p>
+        <div class="history" id="history" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured app -->
+  <section id="apps">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Our apps</h2>
+        <p>One app at a time, done properly. DiceBuddy is first — more game apps will follow the same recipe: open it, understand it, enjoy it.</p>
+      </div>
+
+      <article class="app-card">
+        <div class="phone-side" aria-hidden="true">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="app-name">DiceBuddy</div>
+              <div class="app-sub">Shake · Roll · Play</div>
+              <div class="tray">
+                <span class="mini-die white"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i></span>
+                <span class="mini-die coral"><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i></span>
+                <span class="mini-die teal"><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i></span>
+              </div>
+              <div class="phone-total">Total<br><strong>11</strong></div>
+              <div class="phone-roll">Roll</div>
+            </div>
+          </div>
+        </div>
+        <div class="app-body">
+          <span class="status">In preparation for Google Play</span>
+          <h3>DiceBuddy</h3>
+          <p>The dice you always have with you. DiceBuddy replaces the missing dice bag: pick a game, shake your phone, and roll — with sound, vibration and dice that look as good as they feel.</p>
+          <ul class="features">
+            <li><strong>82 ready-made presets</strong>Board games, RPG sets and decision dice, ready in one tap.</li>
+            <li><strong>Shake to roll</strong>Real shake detection with sound and vibration on every roll.</li>
+            <li><strong>Make your own dice</strong>Custom faces, colours, materials and finishes — from wood to ruby.</li>
+            <li><strong>Share your setup</strong>Send a link or QR code; friends open the exact same dice.</li>
+            <li><strong>No ads, ever</strong>A generous free core, with a simple one-time unlock for more.</li>
+            <li><strong>Works on any Android</strong>Designed and tested across phones and tablets, old and new.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Use cases -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>What will you roll for?</h2>
+      </div>
+      <div class="uses">
+        <div class="use">
+          <div class="num">01</div>
+          <h3>Decide in seconds</h3>
+          <p>Who goes first? Heads or tails? Pizza or sushi? Decision dice settle the small stuff fairly — and funnily.</p>
+        </div>
+        <div class="use">
+          <div class="num">02</div>
+          <h3>Save game night</h3>
+          <p>A die rolled under the sofa, a set left at home — DiceBuddy has the exact dice for your board game, instantly.</p>
+        </div>
+        <div class="use">
+          <div class="num">03</div>
+          <h3>Roll like a hero</h3>
+          <p>Full polyhedral sets from d4 to d20 for tabletop role-playing, with totals worked out for you.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About / identity -->
+  <section id="about" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>About Periman Apps</h2>
+        <p>An independent developer building apps people understand at first glance. Right now the focus is games — simple, joyful, and respectful of your time and attention.</p>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3>How we build</h3>
+          <ul class="principles">
+            <li><strong>Intuitive first.</strong> If it needs a manual, it isn&rsquo;t finished. Every app should make sense within seconds of opening it.</li>
+            <li><strong>No ads.</strong> We would rather sell a fair one-time unlock than rent out your attention.</li>
+            <li><strong>Small and maintained.</strong> A short catalogue, kept working on real devices — not a pile of abandoned apps.</li>
+            <li><strong>Honest pricing.</strong> A free core that is genuinely useful, and clear terms before you ever pay.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Developer details</h3>
+          <table class="id-table">
+            <tr><th scope="row">Developer</th><td>Periman Apps</td></tr>
+            <tr><th scope="row">Focus</th><td>Apps — currently game apps</td></tr>
+            <tr><th scope="row">Flagship app</th><td>DiceBuddy</td></tr>
+            <tr><th scope="row">Package name</th><td><code>com.periman.dicebuddy</code></td></tr>
+            <tr><th scope="row">Platform</th><td>Android, via Google Play</td></tr>
+            <tr><th scope="row">Status</th><td>DiceBuddy in preparation for release</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Privacy & Terms -->
+  <section id="privacy" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Privacy &amp; terms</h2>
+        <p>Short, plain and readable — the way these pages should be.</p>
+      </div>
+      <div class="legal">
+        <div class="panel">
+          <h3>Privacy policy</h3>
+          <p>This website is a simple information page. It has no accounts, no forms and no advertising, and it does not ask you for personal information.</p>
+          <p>For our apps, the principles are the same:</p>
+          <ul>
+            <li>No advertising and no ad tracking.</li>
+            <li>Game settings and custom dice are yours, kept on your device.</li>
+            <li>Any purchase is processed by Google Play; we never see your payment details.</li>
+            <li>If an app ever needs additional data to work, that will be explained in the app and reflected here before release.</li>
+          </ul>
+          <p class="updated">Last updated: 24 December 2026. Questions about privacy can be raised through the support route below.</p>
+        </div>
+        <div class="panel" id="terms">
+          <h3>Terms of use</h3>
+          <p>Periman Apps provides its apps for personal entertainment. Dice results are generated randomly and are meant for games and light-hearted decisions — not for gambling or any decision with financial or legal consequences.</p>
+          <ul>
+            <li>The free core of each app can be used without payment.</li>
+            <li>Optional unlocks are one-time purchases handled through Google Play, under Google Play&rsquo;s terms and refund policies.</li>
+            <li>Apps are provided &ldquo;as is&rdquo;; we work to keep them reliable but cannot guarantee uninterrupted availability.</li>
+            <li>These terms may be updated as apps evolve; the current version will always live on this page.</li>
+          </ul>
+          <p class="updated">Last updated: 24 December 2026.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Support -->
+  <section id="support" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Support</h2>
+        <p>Once DiceBuddy is live, the fastest way to reach us is the developer contact shown on its Google Play listing. In the meantime, the common questions:</p>
+      </div>
+      <details class="faq">
+        <summary>Is DiceBuddy available yet?</summary>
+        <p>DiceBuddy is in preparation for Google Play. This page will be updated with a download link as soon as it is published.</p>
+      </details>
+      <details class="faq">
+        <summary>Will DiceBuddy have ads?</summary>
+        <p>No. DiceBuddy is free to use with a generous core set of dice and presets, and an optional one-time unlock — no ads, no subscriptions.</p>
+      </details>
+      <details class="faq">
+        <summary>Which phones does it work on?</summary>
+        <p>DiceBuddy is built for Android phones and tablets generally, and is tested on a range of real devices, including older and budget models. Shake-to-roll uses your device&rsquo;s motion sensor; tapping to roll always works.</p>
+      </details>
+      <details class="faq">
+        <summary>Can I share my custom dice with friends?</summary>
+        <p>Yes — a setup can be shared as a link or QR code, and it opens exactly as you made it. Links can be reused as often as you like.</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <p>© 2026 Periman Apps · Independent Android developer</p>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="#apps">Apps</a>
+      <a href="#about">About</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#terms">Terms</a>
+      <a href="#support">Support</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var die = document.getElementById('bigDie');
+  var result = document.getElementById('result');
+  var historyEl = document.getElementById('history');
+  var rollBtn = document.getElementById('rollBtn');
+  var typeBtns = Array.prototype.slice.call(document.querySelectorAll('.die-types button'));
+  var sides = 6, rolls = 0, total = 0, history = [], busy = false;
+
+  var PIPS = {
+    1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]
+  };
+
+  function render(value){
+    if (sides === 6 && PIPS[value]) {
+      die.className = 'big-die pips';
+      var html = '';
+      for (var i = 0; i < 9; i++) {
+        var on = PIPS[value].indexOf(i) !== -1;
+        var red = on && value === 1;
+        html += '<i class="' + (on ? 'on' + (red ? ' red' : '') : '') + '"></i>';
+      }
+      die.innerHTML = html;
+    } else {
+      die.className = 'big-die';
+      die.textContent = value;
+    }
+    die.setAttribute('aria-label', 'd' + sides + ' showing ' + value);
+  }
+
+  function renderHistory(){
+    historyEl.innerHTML = history.slice(-8).map(function(v){
+      return '<span>' + v + '</span>';
+    }).join('');
+  }
+
+  function roll(){
+    if (busy) return;
+    busy = true;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var finalValue = 1 + Math.floor(Math.random() * sides);
+    var ticks = reduced ? 1 : 9, t = 0;
+
+    die.classList.remove('rolling');
+    void die.offsetWidth;
+    if (!reduced) die.classList.add('rolling');
+
+    var iv = setInterval(function(){
+      t++;
+      if (t >= ticks) {
+        clearInterval(iv);
+        render(finalValue);
+        rolls++; total += finalValue; history.push(finalValue);
+        renderHistory();
+        result.innerHTML = 'You rolled <strong>' + finalValue + '</strong> on a d' + sides +
+          ' · ' + rolls + (rolls === 1 ? ' roll' : ' rolls') + ' · total <strong>' + total + '</strong>';
+        if (navigator.vibrate) { try { navigator.vibrate(18); } catch(e){} }
+        busy = false;
+      } else {
+        render(1 + Math.floor(Math.random() * sides));
+      }
+    }, reduced ? 10 : 68);
+  }
+
+  typeBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      sides = parseInt(btn.getAttribute('data-sides'), 10);
+      typeBtns.forEach(function(b){ b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      render(sides === 6 ? 5 : sides);
+      result.innerHTML = 'A d' + sides + ' it is. Tap <strong>Roll</strong> when you&rsquo;re ready.';
+    });
+  });
+
+  rollBtn.addEventListener('click', roll);
+  die.addEventListener('click', roll);
+  die.style.cursor = 'pointer';
+  render(5);
+})();
+</script>
+</body>
+</html>
