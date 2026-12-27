@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DiceBuddy Feedback — 1 minute</title><meta name="description" content="DiceBuddy beta feedback: tick boxes, add a line, send.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#14100c;background-image:radial-gradient(900px 500px at 80% -10%,rgba(245,124,32,.14),transparent);color:#fff4e8;line-height:1.55}
+main{max-width:760px;margin:auto;padding:28px 20px 60px}a{color:#ffb066}h1{font-size:2.4rem;line-height:1.1}h1 span{color:#f57c20}
+.card{background:#1d1712;border:1px solid #3a2a1c;border-radius:18px;padding:20px;margin:18px 0}
+label{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #3a2a1c;border-radius:14px;margin:10px 0;cursor:pointer;background:#17120e}
+label:hover{border-color:#f57c20}input[type=checkbox],input[type=radio]{width:22px;height:22px;accent-color:#f57c20;flex:none;margin-top:2px}
+textarea,input[type=email]{width:100%;background:#120d09;color:#fff4e8;border:1px solid #3a2a1c;border-radius:14px;padding:14px;font:inherit}
+.hot{display:block;width:100%;text-align:center;background:#f57c20;color:#1a1005;font-weight:800;font-size:1.15rem;padding:18px;border:0;border-radius:16px;cursor:pointer;box-shadow:0 8px 30px rgba(245,124,32,.35)}
+.copy{display:block;width:100%;text-align:center;background:transparent;color:#ffb066;font-weight:700;padding:16px;border:1px solid #f57c20;border-radius:16px;cursor:pointer;margin-top:12px}
+.badge{display:inline-block;border:1px solid #f57c20;color:#ffb066;border-radius:999px;padding:2px 12px;font-size:.85rem}
+.rating{display:flex;gap:8px;flex-wrap:wrap}.rating label{flex:1;justify-content:center;text-align:center}
+footer{color:#c9b8a6;font-size:.9rem;margin-top:30px}.muted{color:#c9b8a6}
+</style></head><body><main>
+<p><a href="/">← Periman Apps</a></p>
+<span class="badge">Beta feedback · 1 minute · Umpan balik 1 menit</span>
+<h1>DiceBuddy <span>Feedback</span></h1>
+<p><strong>Tick what is true, add a line if you want, press Send.</strong><br><span class="muted">Centang yang benar, tambah satu baris kalau mau, tekan Kirim. Your feedback goes to the developer — Google does not read it, and it is never tied to reviews. Testers keep premium free forever, including all future updates.</span></p>
+<form id="f">
+<div class="card"><h2>What worked? / Apa yang berhasil?</h2>
+<label><input type="checkbox" value="Installed from Google Play"> <span>Installed from Google Play<br><small class="muted">Terpasang dari Google Play</small></span></label>
+<label><input type="checkbox" value="Shake to roll works"> <span>Shake to roll works<br><small class="muted">Goyang untuk melempar berhasil</small></span></label>
+<label><input type="checkbox" value="Vibration works"> <span>Vibration works<br><small class="muted">Getaran berhasil</small></span></label>
+<label><input type="checkbox" value="Sound works"> <span>Sound works<br><small class="muted">Suara berhasil</small></span></label>
+<label><input type="checkbox" value="Made custom dice"> <span>I made custom dice<br><small class="muted">Saya membuat dadu sendiri</small></span></label>
+<label><input type="checkbox" value="Shared the tray"> <span>I shared the tray / a link<br><small class="muted">Saya membagikan nampan / tautan</small></span></label>
+</div>
+<div class="card"><h2>Any problems? / Ada masalah?</h2>
+<label><input type="checkbox" value="Found bugs"> <span>I found bugs (describe below)<br><small class="muted">Ada bug (jelaskan di bawah)</small></span></label>
+<label><input type="checkbox" value="Some parts confusing"> <span>Some parts are confusing (which?)<br><small class="muted">Ada bagian membingungkan (yang mana?)</small></span></label>
+<label><input type="checkbox" value="Could not install / opt in"> <span>I could not install / opt in<br><small class="muted">Tidak bisa pasang / ikut tes</small></span></label>
+</div>
+<div class="card"><h2>Overall / Keseluruhan</h2>
+<div class="rating" role="radiogroup" aria-label="Rating">
+<label><input type="radio" name="rating" value="1/5"> 1</label>
+<label><input type="radio" name="rating" value="2/5"> 2</label>
+<label><input type="radio" name="rating" value="3/5"> 3</label>
+<label><input type="radio" name="rating" value="4/5"> 4</label>
+<label><input type="radio" name="rating" value="5/5"> 5 ★</label>
+</div>
+<p><label style="display:block;cursor:default">Anything else? Bugs, confusing parts, wishes — free text<br><small class="muted">Lainnya? Bug, bagian membingungkan, keinginan</small><textarea id="notes" rows="5" placeholder="e.g. Shake needed a tap first on my phone…"></textarea></label></p>
+<p><label style="display:block;cursor:default">Play Store email (optional — helps us match your tester record)<br><small class="muted">Email Play Store (opsional)</small><input id="email" type="email" autocomplete="email" placeholder="you@gmail.com"></label></p>
+</div>
+<button class="hot" type="submit">✉️ Send feedback / Kirim</button>
+<button class="copy" type="button" id="copy">Copy feedback instead / Salin saja</button>
+<p id="status" class="muted" style="text-align:center" aria-live="polite"></p>
+</form>
+<footer>Periman Apps · <a href="mailto:games.periman@gmail.com">games.periman@gmail.com</a> · <a href="/beta.html">Beta</a> · No real money, no prizes, just dice.</footer>
+</main>
+<script>
+function build(){
+  var checked=[].slice.call(document.querySelectorAll('input[type=checkbox]:checked')).map(function(x){return '- '+x.value});
+  var rating=document.querySelector('input[name=rating]:checked');
+  var lines=['DiceBuddy beta feedback','',
+    'Ticked / Dicentang:', checked.length?checked.join('\n'):'- (none)',
+    '', 'Rating: '+(rating?rating.value:'(not given)'),
+    '', 'Free text:', document.getElementById('notes').value.trim()||'(none)',
+    '', 'Play email: '+(document.getElementById('email').value.trim()||'(not given)')];
+  return lines.join('\n');
+}
+document.getElementById('f').addEventListener('submit',function(e){
+  e.preventDefault();
+  var body=encodeURIComponent(build());
+  document.getElementById('status').textContent='Opening your email app — just press Send there. / Membuka email Anda — tekan Kirim di sana.';
+  location.href='mailto:games.periman@gmail.com?subject='+encodeURIComponent('DiceBuddy feedback')+'&body='+body;
+});
+document.getElementById('copy').addEventListener('click',function(){
+  var text=build(), status=document.getElementById('status');
+  function done(){status.textContent='Copied! Paste it into any email/message to games.periman@gmail.com. / Tersalin! Tempel ke email/pesan ke games.periman@gmail.com.'}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else{fallback()}
+  function fallback(){var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){status.textContent=text} t.remove()}
+});
+</script>
+</body></html>
