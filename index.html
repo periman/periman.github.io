@@ -41,14 +41,14 @@
   p{margin:0}
   a{color:var(--brand)}
   .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-  button,[role="button"],summary{min-height:40px}
+  button,[role="button"],summary,a.btn,nav.links a{min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,138,42,.25)} html{touch-action:manipulation} body{overscroll-behavior-y:auto}
   :focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
 
   /* ---------- Nav ---------- */
   header.nav{
     position:sticky;top:0;z-index:50;
     background:color-mix(in srgb,var(--bg) 88%,transparent);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    
     border-bottom:1px solid var(--line);
   }
   .nav-in{display:flex;align-items:center;gap:14px;padding:10px 20px;max-width:1120px;margin:0 auto}
@@ -238,7 +238,7 @@
       radial-gradient(760px 440px at 92% 4%, rgba(255,92,71,.05), transparent 62%),
       radial-gradient(1100px 620px at 50% 118%, rgba(245,166,35,.04), transparent 65%),
       var(--bg);
-    background-attachment:fixed;
+    background-attachment:scroll;
   }
   a{color:#ffa25e}
 
@@ -300,6 +300,19 @@
   details.faq summary:hover{color:#ffb35c}
   .foot-links a:hover{background:rgba(255,138,42,.12)}
   ::selection{background:rgba(255,122,26,.4)}
+
+  .big-die{touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+  .big-die.pips-many{display:grid;padding:30px 24px 24px;gap:6px;align-content:center;justify-items:center}
+  .big-die.pips-many i{border-radius:50%;background:#141a2e;display:block}
+  .big-die .die-num{position:absolute;top:10px;right:14px;font-size:1.05rem;font-weight:800;color:#d95d0f}
+  .big-die .die-type{position:absolute;top:10px;left:14px;font-size:.85rem;font-weight:800;color:#8a6a4a}
+  @media (orientation:landscape) and (max-height:600px){
+    .hero-in{grid-template-columns:1fr 1fr;padding:22px 20px 30px;gap:24px}
+    .hero h1{font-size:2.1rem;margin:10px 0 8px}
+    .die-scene{height:150px}.big-die{width:126px;height:126px}
+    .stage{padding:16px} section{padding:36px 0}
+    .nav-in{padding:4px 14px}
+  }
 </style>
 </head>
 <body>
@@ -546,21 +559,23 @@
     1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]
   };
 
-  function render(value){
-    if (sides === 6 && PIPS[value]) {
-      die.className = 'big-die pips';
-      var html = '';
-      for (var i = 0; i < 9; i++) {
-        var on = PIPS[value].indexOf(i) !== -1;
-        var red = on && value === 1;
-        html += '<i class="' + (on ? 'on' + (red ? ' red' : '') : '') + '"></i>';
-      }
-      die.innerHTML = html;
-    } else {
-      die.className = 'big-die';
-      die.textContent = value;
+  function pipGrid(value){
+    var dotCount=value, cols=dotCount<=6?3:5, rows=Math.ceil(dotCount/cols);
+    var size=dotCount<=6?24:(dotCount<=12?17:13);
+    var cells=cols*rows, html='<span class="die-type">d'+sides+'</span><span class="die-num">'+value+'</span>';
+    var classic={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+    for(var i=0;i<cells;i++){
+      var on=dotCount<=6 ? classic[dotCount].indexOf(i)!==-1 : i<dotCount;
+      html+='<i class="'+(on?'on':'')+'" style="width:'+size+'px;height:'+size+'px;'+(on?'':'background:transparent')+'"></i>';
     }
-    die.setAttribute('aria-label', 'd' + sides + ' showing ' + value);
+    return {html:html,cols:cols};
+  }
+  function render(value){
+    var g=pipGrid(value);
+    die.className='big-die '+(value<=6?'pips':'pips-many');
+    die.style.gridTemplateColumns='repeat('+g.cols+',1fr)';
+    die.innerHTML=g.html;
+    die.setAttribute('aria-label','d'+sides+' showing '+value+' ('+value+' dots)');
   }
 
   function renderHistory(){
@@ -597,8 +612,13 @@
     }, reduced ? 10 : 68);
   }
 
+  var lastPointer=0;
+  function onTap(el,fn){
+    el.addEventListener('pointerup',function(e){lastPointer=Date.now();fn(e);});
+    el.addEventListener('click',function(e){if(Date.now()-lastPointer<700)return;fn(e);});
+  }
   typeBtns.forEach(function(btn){
-    btn.addEventListener('click', function(){
+    onTap(btn, function(){
       sides = parseInt(btn.getAttribute('data-sides'), 10);
       typeBtns.forEach(function(b){ b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
       render(sides === 6 ? 5 : sides);
@@ -606,8 +626,11 @@
     });
   });
 
-  rollBtn.addEventListener('click', roll);
-  die.addEventListener('click', roll);
+  onTap(rollBtn, roll);
+  var downX=0,downY=0;
+  die.addEventListener('pointerdown',function(e){downX=e.clientX;downY=e.clientY;});
+  onTap(die, roll); /* tap or swipe any direction on the die rolls */
+  window.addEventListener('orientationchange',function(){setTimeout(function(){render(parseInt((die.getAttribute('aria-label')||'').match(/showing (\d+)/)?.[1]||'5',10));},60);});
   die.style.cursor = 'pointer';
   render(5);
 })();
