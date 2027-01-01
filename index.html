@@ -313,7 +313,7 @@
     .stage{padding:16px} section{padding:36px 0}
     .nav-in{padding:4px 14px}
   }
-</style>
+.big-die .pipwrap{display:grid;gap:5px;width:82%;margin-top:18px;justify-items:center;align-content:center}.big-die .pipwrap i{place-self:center}</style>
 </head>
 <body>
 
@@ -562,18 +562,18 @@
   function pipGrid(value){
     var dotCount=value, cols=dotCount<=6?3:5, rows=Math.ceil(dotCount/cols);
     var size=dotCount<=6?24:(dotCount<=12?17:13);
-    var cells=cols*rows, html='<span class="die-type">d'+sides+'</span><span class="die-num">'+value+'</span>';
+    var cells=cols*rows, html='<span class="die-type">d'+sides+'</span><span class="die-num">'+value+'</span><span class="pipwrap" style="grid-template-columns:repeat('+cols+',1fr)">';
     var classic={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
     for(var i=0;i<cells;i++){
       var on=dotCount<=6 ? classic[dotCount].indexOf(i)!==-1 : i<dotCount;
       html+='<i class="'+(on?'on':'')+'" style="width:'+size+'px;height:'+size+'px;'+(on?'':'background:transparent')+'"></i>';
     }
-    return {html:html,cols:cols};
+    return {html:html+'</span>',cols:cols};
   }
   function render(value){
     var g=pipGrid(value);
     die.className='big-die '+(value<=6?'pips':'pips-many');
-    die.style.gridTemplateColumns='repeat('+g.cols+',1fr)';
+    die.style.gridTemplateColumns='1fr';
     die.innerHTML=g.html;
     die.setAttribute('aria-label','d'+sides+' showing '+value+' ('+value+' dots)');
   }
