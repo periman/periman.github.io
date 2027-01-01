@@ -562,7 +562,7 @@
   function pipGrid(value){
     var dotCount=value, cols=dotCount<=6?3:5, rows=Math.ceil(dotCount/cols);
     var size=dotCount<=6?24:(dotCount<=12?17:13);
-    var cells=cols*rows, html='<span class="die-type">d'+sides+'</span><span class="die-num">'+value+'</span><span class="pipwrap" style="grid-template-columns:repeat('+cols+',1fr)">';
+    var cells=cols*rows, html='<span class="pipwrap" style="grid-template-columns:repeat('+cols+',1fr)">';
     var classic={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
     for(var i=0;i<cells;i++){
       var on=dotCount<=6 ? classic[dotCount].indexOf(i)!==-1 : i<dotCount;
