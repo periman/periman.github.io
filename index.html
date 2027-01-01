@@ -560,15 +560,13 @@
   };
 
   function pipGrid(value){
-    var dotCount=value, cols=dotCount<=6?3:5, rows=Math.ceil(dotCount/cols);
-    var size=dotCount<=6?24:(dotCount<=12?17:13);
-    var cells=cols*rows, html='<span class="pipwrap" style="grid-template-columns:repeat('+cols+',1fr)">';
+    var cols=value<=6?3:5, rows=Math.ceil(value/cols);
     var classic={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-    for(var i=0;i<cells;i++){
-      var on=dotCount<=6 ? classic[dotCount].indexOf(i)!==-1 : i<dotCount;
-      html+='<i class="'+(on?'on':'')+'" style="width:'+size+'px;height:'+size+'px;'+(on?'':'background:transparent')+'"></i>';
-    }
-    return {html:html+'</span>',cols:cols};
+    var pos=value<=6?classic[value]:Array.from({length:value},function(_,i){return i;});
+    var r=value<=6?11:(value<=12?8:6.5), circles='';
+    pos.forEach(function(p){var x=(p%cols+0.5)*100/cols, y=(Math.floor(p/cols)+0.5)*100/(value<=6?3:rows);
+      circles+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#141a2e"/>';});
+    return {html:'<svg viewBox="0 0 100 100" width="82%" height="82%" aria-hidden="true">'+circles+'</svg>',cols:cols};
   }
   function render(value){
     var g=pipGrid(value);
